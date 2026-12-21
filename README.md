@@ -30,6 +30,58 @@
 | `actnb.py` | мультиномиальный наивный Байес | определяет речевой акт реплики |
 | `dialog.py` | политика диалога | состояние, правила, выбор источника ответа |
 
+## Как запустить у себя
+
+Нужен только Python 3.8+. Никаких `pip install` — зависимостей нет.
+
+**1. Скачать репозиторий**
+
+```bash
+git clone -b arena/82a6284e-artificial-intelligence \
+    https://github.com/Sigmaface097/artificial-intelligence.git
+cd artificial-intelligence
+```
+
+Обученные модели уже лежат в `models/` (59 МБ), поэтому чат запускается сразу.
+
+**2. Поговорить**
+
+Linux / macOS:
+```bash
+PYTHONPATH=src python3 -m chatbot.cli
+```
+
+Windows (PowerShell):
+```powershell
+$env:PYTHONPATH="src"; python -m chatbot.cli
+```
+
+Windows (cmd):
+```bat
+set PYTHONPATH=src && python -m chatbot.cli
+```
+
+Внутри чата: `/debug` — признаки и альтернативы, `/reset` — очистить историю, `/exit` — выход.
+
+**3. Переобучить (необязательно)**
+
+```bash
+bash scripts/download_corpora.sh      # ~46 МБ корпусов
+PYTHONPATH=src python3 -m chatbot.train \
+    --dailydialog-dir "data/raw/xdailydialog-ru-main/data/input" \
+    --cornell-dir "data/raw/Seq2Seq-Chatbot-master/Datasets/cornell movie-dialogs corpus" \
+    --out models
+```
+
+Полное обучение — около 5 минут на 2 ядрах. Если корпуса не скачивать, всё
+работает на уже включённых моделях.
+
+**Если что-то не так**
+
+* `ModuleNotFoundError: No module named 'chatbot'` — не задан `PYTHONPATH=src`.
+* `Модели не найдены` — папка `models/` пустая: либо скачай её из репозитория, либо обучи.
+* Чат отвечает по-английски — это ожидаемо: подключённые корпуса английские, см. раздел «Русский язык».
+
 ## Быстрый старт
 
 ```bash
