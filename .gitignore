@@ -1,6 +1,15 @@
-data/raw/
+# веса и код LTX-2 (ставятся скриптом setup.sh)
+LTX-2/
+
+# результаты генерации
+outputs/
+*.mp4
+*.wav
+
+# окружения
+.venv/
 __pycache__/
 *.pyc
-benchmarks/results/
-notebooks/__marimo__/
-.gitignore.bak
+
+# marimo
+__marimo__/
