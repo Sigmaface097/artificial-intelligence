@@ -1,5 +1,0 @@
-# Для веб-интерфейса и загрузки весов.
-# Сам пайплайн LTX ставится отдельно: pip install -e LTX-2/packages/ltx-pipelines
-# (setup.sh делает это автоматически).
-gradio>=6.0
-huggingface_hub>=0.30
