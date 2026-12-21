@@ -1,4 +1,6 @@
 data/raw/
 __pycache__/
 *.pyc
+benchmarks/results/
+notebooks/__marimo__/
 .gitignore.bak
