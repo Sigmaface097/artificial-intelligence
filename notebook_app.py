@@ -77,6 +77,59 @@ def __(mo, root):
 
 @app.cell
 def __(mo):
+    hf_token = mo.ui.text(
+        label="HF-токен (нужен только для скачивания весов, начинается с hf_)",
+        kind="password",
+        value="",
+        full_width=True,
+    )
+    setup_btn = mo.ui.run_button(label="Установить LTX-2.5 (~66 ГиБ)")
+    mo.vstack([
+        mo.md("**Шаг 1 — установка.** Разово для этой сессии: клон LTX-2, зависимости, веса.\n"
+              "Занимает десятки минут и ~100 ГБ диска. Токен нужен, если модель ещё не скачана "
+              "и репозиторий на HuggingFace закрыт."),
+        hf_token,
+        setup_btn,
+    ])
+    return hf_token, setup_btn
+
+
+@app.cell
+def __(hf_token, mo, root, setup_btn):
+    install_log = ""
+    install_ok = None
+    if setup_btn.value:
+        import os
+        import subprocess
+
+        env = dict(os.environ)
+        token = (hf_token.value or "").strip()
+        if token:
+            env["HF_TOKEN"] = token
+        proc = subprocess.run(
+            ["bash", "setup.sh"],
+            cwd=str(root),
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        install_ok = proc.returncode == 0
+        tail = (proc.stdout[-6000:] + proc.stderr[-3000:]).strip()
+        install_log = tail or "(пусто)"
+    if install_ok is True:
+        head = mo.md("### ✅ Установка завершена — перезапусти ячейку статуса выше")
+    elif install_ok is False:
+        head = mo.md("### ❌ Установка упала, смотри лог")
+    else:
+        head = mo.md("")
+    view = mo.vstack([head, mo.accordion({"Лог установки": mo.md(f"```\n{install_log}\n```")})
+                      if install_log else mo.md("")])
+    view
+    return install_log, install_ok, view
+
+
+@app.cell
+def __(mo):
     prompt = mo.ui.text_area(
         label="Промпт",
         rows=6,

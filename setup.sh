@@ -45,56 +45,24 @@ echo "интерпретатор с ltx_pipelines: $PY"
 echo
 echo "== 3/4. Веса модели (~66 ГиБ, это долго) =="
 "$PY" -m pip install -q "huggingface_hub>=0.30"
-MODEL_DIR="$MODEL_DIR" REPO_ID="$REPO_ID" HF_TOKEN="${HF_TOKEN:-}" "$PY" - <<'PY'
-import os
-import sys
+DL_ARGS=(--dest "$MODEL_DIR")
+if [ -n "${HF_TOKEN:-}" ]; then DL_ARGS+=(--token "$HF_TOKEN"); fi
+"$PY" -m ltx_app.download "${DL_ARGS[@]}"
 
-from huggingface_hub import hf_hub_download
-from huggingface_hub.utils import GatedRepoError, HfHubHTTPError
-
-repo_id = os.environ["REPO_ID"]
-model_dir = os.environ["MODEL_DIR"]
-token = os.environ.get("HF_TOKEN") or None
-
-files = [
-    "diffusion_models/ltx-2.5-22b-distilled-transformer-bf16.safetensors",
-    "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
-    "vae/ltx-2.5-video-vae-bf16.safetensors",
-    "vae/ltx-2.5-audio-vae-bf16.safetensors",
-    "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
-]
-
-for i, name in enumerate(files, 1):
-    print(f"[{i}/{len(files)}] {name}", flush=True)
-    try:
-        hf_hub_download(repo_id=repo_id, filename=name, local_dir=model_dir,
-                        token=token, resume_download=True)
-    except GatedRepoError:
-        sys.exit(
-            "\nМодель закрыта (gated). Что сделать:\n"
-            "  1. Открой https://huggingface.co/Lightricks/LTX-2.5 и прими условия\n"
-            "  2. Создай токен с правами Read (для fine-grained включи 'read gated repos')\n"
-            "  3. Повтори: HF_TOKEN=hf_ваш_токен bash setup.sh\n"
-        )
-    except HfHubHTTPError as exc:
-        sys.exit(f"\nОшибка скачивания {name}: {exc}\nПроверь токен и сеть.")
-print("\nвсе файлы на месте")
-PY
-
-echo
 echo "== 4/4. Проверка =="
-LTX_MODEL_DIR="$MODEL_DIR" PYTHONPATH="$PWD" "$PY" - <<'PY'
+LTX_MODEL_DIR="$MODEL_DIR" PYTHONPATH="$PWD" "$PY" - <<'CHECK'
 from ltx_app.config import check_models
+
 status = check_models()
-print(f"найдено {sum(1 for *_, ok, _ in [(0,0,i[2],0) for i in status.items] if ok)} из {len(status.items)}, "
-      f"объём {status.total_gb:.1f} ГБ")
+found = sum(1 for _, _, ok, _ in status.items if ok)
+print(f"найдено файлов: {found} из {len(status.items)}, объём {status.total_gb:.1f} ГБ")
 if not status.ok:
     print("не хватает:")
     for name in status.missing:
         print("  -", name)
-    raise SystemExit(1)
+    raise SystemExit("установка неполная — повтори setup.sh")
 print("готово")
-PY
+CHECK
 
 cat <<EOF
 
