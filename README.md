@@ -58,12 +58,10 @@ python -m ltx_app.cli --prompt "закат над морем" --seconds 5
 2. Вставить **ссылку на файл (blob), не на папку и не raw**:
 
    ```
-   https://github.com/Sigmaface097/artificial-intelligence/blob/arena/82a6284e-artificial-intelligence/notebook_app.py
+   https://github.com/Sigmaface097/artificial-intelligence/blob/main/notebook_app.py
    ```
 
    Схема простая: `github.com/<юзер>/<репо>/blob/<ветка>/<файл>.py`.
-   Когда изменения вольются в `main`, ссылка станет короче:
-   `.../blob/main/notebook_app.py`.
 3. Кнопка ресурсов в шапке → GPU → RTX PRO 6000 → **Save and restart**.
 4. В ноутбуке: вписать HF-токен в поле и нажать **Установить LTX-2.5** (это `setup.sh`
    изнутри: клон, зависимости, веса). Дальше — промпт и **Сгенерировать**.
