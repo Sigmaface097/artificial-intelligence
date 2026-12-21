@@ -106,14 +106,23 @@ def main(argv=None):
     size = 8192 if device.type == "cuda" else 2048
     fp32, n = matmul_tflops(device, n=size, dtype=torch.float32)
     results["fp32_tflops"] = round(fp32, 2)
-    print(f"{f'FP32 GEMM {n}×{n}':<34}{fp32:>11.2f} TFLOP/s")
+    print(f"{f'FP32/TF32 GEMM {n}×{n}':<34}{fp32:>11.2f} TFLOP/s")
 
     if device.type == "cuda":
+        # честный FP32: тензорные ядра TF32 отключены
+        torch.backends.cuda.matmul.allow_tf32 = False
+        fp32_true, _ = matmul_tflops(device, n=size, dtype=torch.float32)
+        torch.backends.cuda.matmul.allow_tf32 = True
+        results["fp32_true_tflops"] = round(fp32_true, 2)
+        print(f"{'FP32 GEMM (без TF32)':<34}{fp32_true:>11.2f} TFLOP/s")
+
         tf32, _ = matmul_tflops(device, n=size, dtype=torch.float32)
         bf16, _ = matmul_tflops(device, n=size, dtype=torch.bfloat16)
         fp16, _ = matmul_tflops(device, n=size, dtype=torch.float16)
+        results["tf32_tflops"] = round(tf32, 2)
         results["bf16_tflops"] = round(bf16, 2)
         results["fp16_tflops"] = round(fp16, 2)
+        print(f"{'TF32 GEMM (тензорные ядра)':<34}{tf32:>11.2f} TFLOP/s")
         print(f"{'BF16 GEMM (тензорные ядра)':<34}{bf16:>11.2f} TFLOP/s")
         print(f"{'FP16 GEMM (тензорные ядра)':<34}{fp16:>11.2f} TFLOP/s")
 

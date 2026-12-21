@@ -40,6 +40,14 @@ def repo_root():
     return Path.cwd()
 
 
+def extract(tar, dest):
+    """Распаковка с безопасным фильтром (совместимо с Python 3.9–3.14)."""
+    try:
+        tar.extractall(dest, filter="data")
+    except TypeError:
+        tar.extractall(dest)
+
+
 def ensure_corpora(root):
     """Скачивает и распаковывает корпуса, если их нет."""
     raw = root / "data" / "raw"
@@ -55,7 +63,7 @@ def ensure_corpora(root):
             urllib.request.urlretrieve(url, target)
         log(f"распаковка {name} ...")
         with tarfile.open(target) as tar:
-            tar.extractall(raw)
+            extract(tar, raw)
 
 
 def load_sentences(root, limit=None):

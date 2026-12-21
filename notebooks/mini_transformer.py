@@ -32,6 +32,12 @@ def __():
     import pathlib
     import sys
 
+    def extract(tar, dest):
+        try:
+            tar.extractall(dest, filter="data")
+        except TypeError:
+            tar.extractall(dest)
+
     def find_repo(start):
         """Корень репозитория; если ноутбук открыт одиночным файлом — скачивает архив."""
         here = pathlib.Path(start).resolve()
@@ -48,7 +54,7 @@ def __():
         archive = tmp / "repo.tar.gz"
         urllib.request.urlretrieve(url, archive)
         with tarfile.open(archive) as tar:
-            tar.extractall(tmp)
+            extract(tar, tmp)
         return next(tmp.glob("artificial-intelligence-*"))
 
     root = find_repo(pathlib.Path.cwd())
