@@ -1,4 +1,4 @@
 data/raw/
-models/
 __pycache__/
 *.pyc
+.gitignore.bak
